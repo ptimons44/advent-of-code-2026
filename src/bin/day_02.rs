@@ -2,7 +2,7 @@ use anyhow::Result;
 use std::ops::Sub;
 use advent_of_code_2026::utils;
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Eq, PartialEq, PartialOrd, Ord, Debug)]
 enum Waypoint {
     R,
     O,
@@ -37,8 +37,14 @@ fn solution(puzzle: &str, furthest: bool) -> usize {
     let mut total_steps: usize = 0;
     let mut location = Waypoint::R;
 
-    for c in puzzle.trim().chars() {
-        let next = Waypoint::try_from(c).unwrap();
+    let mut waypoints: Vec<Waypoint> = puzzle.trim()
+        .chars().map(Waypoint::try_from).map(Result::unwrap).collect();
+
+    if furthest {
+        waypoints.sort_unstable_by_key(|&w| (6 - w as i32) % 6);
+    }
+
+    for next in waypoints {
         let steps = (next - location + 6) % 6;
         let steps = if steps == 0 {6} else {steps};
         total_steps += steps as usize;
